@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <!-- Open Graph для Telegram -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Сюрприз для Сони! 💕">
+  <meta property="og:description" content="Тебя ждёт что-то особенное... ✨">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=500&h=500&fit=crop">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="500">
+  <meta property="og:url" content="https://example.com/sonya">
+  
+  <title>Привет, Соня! 💕</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    :root {
+      --primary: #ff6b9d;
+      --secondary: #c44569;
+      --accent: #f8b500;
+      --soft-pink: #ffe4ec;
+      --soft-lavender: #e8e0ff;
+      --card-bg: rgba(255, 255, 255, 0.25);
+      --card-border: rgba(255, 255, 255, 0.4);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    
+    /* Фоновые частицы */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    
+    .particle {
+      position: absolute;
+      font-size: 20px;
+      opacity: 0.6;
+      animation: float linear infinite;
+      filter: drop-shadow(0 0 5px rgba(255, 182, 193, 0.5));
+    }
+    
+    .particle.heart {
+      color: #ff6b9d;
+    }
+    
+    .particle.star {
+      color: #ffd700;
+    }
+    
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+        transform: translateY(90vh) rotate(36deg) scale(1);
+      }
+      90% {
+        opacity: 0.6;
+        transform: translateY(10vh) rotate(324deg) scale(1);
+      }
+      100% {
+        transform: translateY(-10vh) rotate(360deg) scale(0);
+        opacity: 0;
+      }
+    }
+    
+    /* Основной контейнер */
+    .container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
+    }
+    
+    /* Карточка */
+    .card {
+      width: 320px;
+      height: 420px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 30px;
+      border: 1px solid var(--card-border);
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 100px rgba(255, 107, 157, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      overflow: hidden;
+    }
+    
+    .card-inner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    
+    @keyframes shimmer {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(180deg); }
+    }
+    
+    .card.opened .card-inner {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 
+        0 50px 100px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 0 150px rgba(255, 107, 157, 0.4);
+    }
+    
+    /* Мишка */
+    .bear-container {
+      width: 150px;
+      height: 150px;
+      margin-bottom: 20px;
+      position: relative;
+      animation: bear-bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes bear-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .bear-container svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+    }
+    
+    /* Текст на карточке */
+    .card-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 42px;
+      color: #fff;
+      text-shadow: 
+        0 2px 10px rgba(255, 107, 157, 0.5),
+        0 0 30px rgba(255, 107, 157, 0.3);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    
+    .card-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.8);
+      text-align: center;
+      font-style: italic;
+    }
+    
+    /* Кнопка */
+    .surprise-btn {
+      margin-top: 30px;
+      padding: 16px 40px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 
+        0 10px 30px rgba(255, 107, 157, 0.4),
+        0 5px 15px rgba(196, 69, 105, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .surprise-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .surprise-btn:hover::before {
+      left: 100%;
+    }
+    
+    .surprise-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 
+        0 15px 40px rgba(255, 107, 157, 0.5),
+        0 8px 20px rgba(196, 69, 105, 0.4);
+    }
+    
+    .surprise-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+    
+    .surprise-btn.hidden {
+      opacity: 0;
+      transform: scale(0);
+      pointer-events: none;
+    }
+    
+    /* Скрытый контент */
+    .hidden-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      text-align: center;
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      width: 100%;
+      padding: 20px;
+    }
+    
+    .hidden-content.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .message-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 38px;
+      color: #fff;
+      text-shadow: 
+        0 2px 15px rgba(255, 107, 157, 0.6),
+        0 0 40px rgba(255, 107, 157, 0.4);
+      margin-bottom: 15px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .message-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.6;
+      font-style: italic;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .hearts-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      font-size: 24px;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.1); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.1); }
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 400px) {
+      .card {
+        width: 85vw;
+        height: 75vh;
+        max-width: 320px;
+        max-height: 480px;
+      }
+      
+      .card-title {
+        font-size: 32px;
+      }
+      
+      .card-subtitle {
+        font-size: 14px;
+      }
+      
+      .bear-container {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 15px;
+      }
+      
+      .message-title {
+        font-size: 26px;
+      }
+      
+      .message-text {
+        font-size: 16px;
+      }
+      
+      .surprise-btn {
+        padding: 12px 28px;
+        font-size: 14px;
+        margin-top: 20px;
+      }
+      
+      .hearts-row {
+        font-size: 18px;
+        margin-top: 15px;
+      }
+    }
+    
+    /* Оптимизация для мобильных */
+    @media (max-width: 600px) {
+      * {
+        -webkit-tap-highlight-color: transparent;
+      }
+      
+      body {
+        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        overscroll-behavior: none;
+      }
+      
+      .card {
+        touch-action: manipulation;
+      }
+      
+      .surprise-btn:active {
+        transform: scale(0.95);
+      }
+    }
+    
+    /* Уменьшенная анимация для удобства */
+    @media (prefers-reduced-motion: reduce) {
+      .particle,
+      .bear-container,
+      .card-inner::before,
+      .message-title,
+      .hearts-row {
+        animation: none;
+      }
+      
+      .card,
+      .card-inner,
+      .surprise-btn,
+      .hidden-content {
+        transition: none;
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .card {
+        width: 400px;
+        height: 500px;
+      }
+      
+      .bear-container {
+        width: 200px;
+        height: 200px;
+      }
+      
+      .card-title {
+        font-size: 52px;
+      }
+      
+      .message-title {
+        font-size: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Фоновые частицы -->
+  <div class="particles" id="particles"></div>
+  
+  <!-- Основной контейнер -->
+  <div class="container">
+    <div class="card" id="card">
+      <div class="card-inner">
+        <!-- Мишка SVG -->
+        <div class="bear-container">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Тело мишки -->
+            <defs>
+              <linearGradient id="bearGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#D4A574"/>
+                <stop offset="100%" style="stop-color:#8B6914"/>
+              </linearGradient>
+              <linearGradient id="bearLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#E8C9A0"/>
+                <stop offset="100%" style="stop-color:#C4956A"/>
+              </linearGradient>
+              <linearGradient id="blushGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#FFB6C1"/>
+                <stop offset="100%" style="stop-color:#FF69B4"/>
+              </linearGradient>
+            </defs>
+            
+            <!-- Уши -->
+            <circle cx="50" cy="55" r="28" fill="url(#bearGradient)"/>
+            <circle cx="50" cy="55" r="15" fill="#5D4E37"/>
+            <circle cx="150" cy="55" r="28" fill="url(#bearGradient)"/>
+            <circle cx="150" cy="55" r="15" fill="#5D4E37"/>
+            
+            <!-- Голова -->
+            <ellipse cx="100" cy="100" rx="75" ry="70" fill="url(#bearGradient)"/>
+            
+            <!-- Мордочка -->
+            <ellipse cx="100" cy="115" rx="40" ry="32" fill="url(#bearLight)"/>
+            
+            <!-- Носик -->
+            <ellipse cx="100" cy="105" rx="14" ry="10" fill="#4A3728"/>
+            <ellipse cx="97" cy="102" rx="4" ry="3" fill="#6B5344" opacity="0.6"/>
+            
+            <!-- Глазки -->
+            <ellipse cx="70" cy="90" rx="10" ry="12" fill="#2D2D2D"/>
+            <ellipse cx="130" cy="90" rx="10" ry="12" fill="#2D2D2D"/>
+            <ellipse cx="72" cy="87" rx="4" ry="5" fill="#fff"/>
+            <ellipse cx="132" cy="87" rx="4" ry="5" fill="#fff"/>
+            
+            <!-- Ручки -->
+            <ellipse cx="30" cy="140" rx="20" ry="25" fill="url(#bearGradient)"/>
+            <ellipse cx="170" cy="140" rx="20" ry="25" fill="url(#bearGradient)"/>
+            
+            <!-- Щёчки -->
+            <ellipse cx="55" cy="115" rx="12" ry="8" fill="url(#blushGradient)" opacity="0.6"/>
+            <ellipse cx="145" cy="115" rx="12" ry="8" fill="url(#blushGradient)" opacity="0.6"/>
+            
+            <!-- Рот -->
+            <path d="M92 120 Q100 130 108 120" stroke="#4A3728" stroke-width="3" fill="none" stroke-linecap="round"/>
+            
+            <!-- Бантик -->
+            <path d="M85 35 Q100 25 115 35 L110 45 Q100 40 90 45 Z" fill="#FF6B9D"/>
+            <circle cx="100" cy="40" r="8" fill="#FF1493"/>
+          </svg>
+        </div>
+        
+        <!-- Текст на карточке -->
+        <h1 class="card-title">Привет, Соня! 💕</h1>
+        <p class="card-subtitle">Нажми на кнопку ниже ✨</p>
+        
+        <!-- Кнопка -->
+        <button class="surprise-btn" id="surpriseBtn" onclick="openSurprise()">
+          💝 Открыть сюрприз
+        </button>
+        
+        <!-- Скрытый контент -->
+        <div class="hidden-content" id="hiddenContent">
+          <h2 class="message-title">Соня, ты — особенная 💕</h2>
+          <p class="message-text">Ты же номер один в классе!</p>
+          <p class="message-text" style="margin-top: 10px;">Пусть этот день будет таким же милым, как ты!</p>
+          <div class="hearts-row">
+            <span>💖</span>
+            <span>⭐</span>
+            <span>💖</span>
+            <span>⭐</span>
+            <span>💖</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Проверка мобильного устройства
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    // Создание фоновых частиц (меньше на мобильных)
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particles = ['❤️', '💕', '💖', '✨', '⭐', '🌟'];
+      const count = isMobile ? 12 : 20;
+      
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.classList.add(Math.random() > 0.5 ? 'heart' : 'star');
+        particle.textContent = particles[Math.floor(Math.random() * particles.length)];
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = (Math.random() * 8 + 12) + 's';
+        particle.style.animationDelay = (Math.random() * 8) + 's';
+        particle.style.fontSize = (isMobile ? Math.random() * 10 + 12 : Math.random() * 12 + 14) + 'px';
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Параллакс эффект для карточки (только на ПК)
+    const card = document.getElementById('card');
+    const container = document.querySelector('.container');
+    let isOpened = false;
+    
+    function handleMouseMove(e) {
+      if (isOpened || isMobile) return;
+      
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      const rotateX = (y - centerY) / 25;
+      const rotateY = (centerX - x) / 25;
+      
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    }
+    
+    function handleMouseLeave() {
+      if (!isOpened && !isMobile) {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+      }
+    }
+    
+    // Открытие сюрприза
+    function openSurprise() {
+      if (isOpened) return;
+      isOpened = true;
+      
+      card.classList.add('opened');
+      document.getElementById('surpriseBtn').classList.add('hidden');
+      
+      // Сброс трансформации
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+      
+      // Показываем скрытый контент
+      setTimeout(() => {
+        document.getElementById('hiddenContent').classList.add('show');
+      }, 400);
+      
+      // Запускаем конфетти
+      launchConfetti();
+    }
+    
+    // Красивый салют из конфетти
+    function launchConfetti() {
+      const confettiCount = isMobile ? 80 : 150;
+      
+      // Первый залп
+      confetti({
+        particleCount: confettiCount,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#ff6b9d', '#c44569', '#ffd700', '#ff69b4', '#87ceeb'],
+        disableForReducedMotion: true
+      });
+      
+      // Второй залп
+      setTimeout(() => {
+        confetti({
+          particleCount: isMobile ? 50 : 100,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#ff6b9d', '#ffd700', '#87ceeb', '#98fb98'],
+          disableForReducedMotion: true
+        });
+      }, 300);
+      
+      // Третий залп
+      setTimeout(() => {
+        confetti({
+          particleCount: isMobile ? 50 : 100,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#c44569', '#ff69b4', '#ffd700', '#dda0dd'],
+          disableForReducedMotion: true
+        });
+      }, 600);
+    }
+    
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+      createParticles();
+      
+      // Мышь (только на ПК)
+      if (!isMobile) {
+        document.addEventListener('mousemove', handleMouseMove);
+        card.addEventListener('mouseleave', handleMouseLeave);
+      }
+      
+      // Предотвращаем зум и лаги на мобильных
+      if (isMobile) {
+        document.body.style.overflow = 'hidden';
+        document.body.style.touchAction = 'manipulation';
+        
+        // Отключаем зум
+        document.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 1) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+        
+        document.addEventListener('gesturestart', (e) => {
+          e.preventDefault();
+        });
+        
+        document.addEventListener('gesturechange', (e) => {
+          e.preventDefault();
+        });
+      }
+      
+      // Предотвращаем случайный скролл
+      document.body.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>
